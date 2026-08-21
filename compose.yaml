@@ -1,0 +1,127 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-globalnews}
+      POSTGRES_USER: ${POSTGRES_USER:-globalnews}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ${NAS_DATA_ROOT:-./data}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-globalnews} -d ${POSTGRES_DB:-globalnews}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ${NAS_DATA_ROOT:-./data}/redis:/data
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-globalnews}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-globalnews}
+      REDIS_URL: redis://redis:6379/0
+      ARCHIVE_ROOT: /world-brief/archive
+      OBSIDIAN_ROOT: /world-brief/obsidian
+      SOURCES_FILE: /app/sources/sources.yaml
+    command: ["sh", "-c", "python -m app.cli init-db && uvicorn app.main:app --host 0.0.0.0 --port 8787"]
+    ports:
+      - "${WEB_PORT:-8787}:8787"
+    volumes:
+      - ${NAS_ARCHIVE_ROOT:-./archive}:/world-brief/archive
+      - ${NAS_OBSIDIAN_ROOT:-./obsidian}:/world-brief/obsidian
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+
+  worker-fetch:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-globalnews}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-globalnews}
+      REDIS_URL: redis://redis:6379/0
+      ARCHIVE_ROOT: /world-brief/archive
+      OBSIDIAN_ROOT: /world-brief/obsidian
+      SOURCES_FILE: /app/sources/sources.yaml
+    command: ["celery", "-A", "app.celery_app.celery_app", "worker", "--loglevel=INFO", "--queues=fetch"]
+    volumes:
+      - ${NAS_ARCHIVE_ROOT:-./archive}:/world-brief/archive
+    depends_on: [postgres, redis]
+
+  worker-process:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-globalnews}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-globalnews}
+      REDIS_URL: redis://redis:6379/0
+      ARCHIVE_ROOT: /world-brief/archive
+      OBSIDIAN_ROOT: /world-brief/obsidian
+      SOURCES_FILE: /app/sources/sources.yaml
+    command: ["celery", "-A", "app.celery_app.celery_app", "worker", "--loglevel=INFO", "--queues=process"]
+    volumes:
+      - ${NAS_ARCHIVE_ROOT:-./archive}:/world-brief/archive
+    depends_on: [postgres, redis]
+
+  worker-analyze:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-globalnews}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-globalnews}
+      REDIS_URL: redis://redis:6379/0
+      ARCHIVE_ROOT: /world-brief/archive
+      OBSIDIAN_ROOT: /world-brief/obsidian
+      SOURCES_FILE: /app/sources/sources.yaml
+    command: ["celery", "-A", "app.celery_app.celery_app", "worker", "--loglevel=INFO", "--queues=analyze"]
+    depends_on: [postgres, redis]
+
+  worker-publish:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-globalnews}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-globalnews}
+      REDIS_URL: redis://redis:6379/0
+      ARCHIVE_ROOT: /world-brief/archive
+      OBSIDIAN_ROOT: /world-brief/obsidian
+      SOURCES_FILE: /app/sources/sources.yaml
+    command: ["celery", "-A", "app.celery_app.celery_app", "worker", "--loglevel=INFO", "--queues=publish"]
+    volumes:
+      - ${NAS_OBSIDIAN_ROOT:-./obsidian}:/world-brief/obsidian
+    depends_on: [postgres, redis]
+
+  beat:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-globalnews}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-globalnews}
+      REDIS_URL: redis://redis:6379/0
+      ARCHIVE_ROOT: /world-brief/archive
+      OBSIDIAN_ROOT: /world-brief/obsidian
+      SOURCES_FILE: /app/sources/sources.yaml
+    command: ["celery", "-A", "app.celery_app.celery_app", "beat", "--loglevel=INFO"]
+    volumes:
+      - ${NAS_DATA_ROOT:-./data}/celery:/var/lib/celery
+    depends_on: [postgres, redis]
+
+  # Optional fallbacks. They are not required for the first local run.
+  rsshub:
+    image: diygod/rsshub:latest
+    profiles: ["optional"]
+    restart: unless-stopped
+    ports: ["${RSSHUB_PORT:-1200}:1200"]
+
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    profiles: ["optional"]
+    restart: unless-stopped

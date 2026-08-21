@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GlobalNews{% endblock %}</title>
+  <style>
+    :root { --paper:#f7f5ef; --ink:#1e252b; --muted:#6e7478; --rule:#d6d1c7; --accent:#9b2c2c; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--paper); color:var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    main { max-width:1180px; margin:0 auto; padding:28px 22px 64px; } header { display:flex; gap:20px; align-items:baseline; justify-content:space-between; border-bottom:3px double var(--ink); padding-bottom:14px; margin-bottom:22px; }
+    h1,h2,h3 { font-family: Georgia, 'Songti SC', serif; } h1 { margin:0; font-size:clamp(1.8rem,4vw,3.2rem); } h2 { margin:8px 0; } a { color:inherit; } .muted { color:var(--muted); }
+    .lead { padding:18px 0; border-bottom:1px solid var(--rule); } .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:18px; }
+    article { border-top:1px solid var(--ink); padding-top:12px; } article p { line-height:1.65; } .meta { color:var(--muted); font-size:.88rem; } .tag { color:var(--accent); font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
+    form { display:flex; gap:8px; } input { flex:1; padding:10px; border:1px solid var(--rule); background:white; } button { padding:10px 14px; border:1px solid var(--ink); background:var(--ink); color:white; }
+    @media (max-width:760px) { main { padding:18px 14px 40px; } header { display:block; } .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body><main>
+  <header><div><div class="tag">World Brief · Evidence Knowledge Base</div><h1><a href="/">世界变化简报</a></h1></div><form action="/search"><input name="q" placeholder="搜索文章与事件"><button>搜索</button></form></header>
+  {% block content %}{% endblock %}
+</main></body></html>

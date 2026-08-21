@@ -1,0 +1,57 @@
+sources:
+  - slug: chinadaily-china
+    name: China Daily · China
+    region: china
+    language: en
+    feed_url: https://www.chinadaily.com.cn/rss/china_rss.xml
+    homepage_url: https://www.chinadaily.com.cn/china
+    priority: 80
+  - slug: china-org-cn
+    name: 中国网 · 滚动新闻
+    region: china
+    language: zh
+    feed_url: http://www.china.com.cn/rss/news.xml
+    homepage_url: https://news.china.com.cn
+    priority: 70
+  - slug: dw-chinese
+    name: 德国之声 · 中文
+    region: china
+    language: zh
+    feed_url: https://rss.dw.com/rdf/rss-chi-all
+    homepage_url: https://www.dw.com/zh
+    priority: 75
+  - slug: bbc-world
+    name: BBC News · World
+    region: international
+    language: en
+    feed_url: https://feeds.bbci.co.uk/news/world/rss.xml
+    homepage_url: https://www.bbc.com/news/world
+    priority: 90
+  - slug: npr-world
+    name: NPR · World
+    region: international
+    language: en
+    feed_url: https://feeds.npr.org/1004/rss.xml
+    homepage_url: https://www.npr.org/sections/world/
+    priority: 80
+  - slug: aljazeera-all
+    name: Al Jazeera · All News
+    region: middle-east
+    language: en
+    feed_url: https://www.aljazeera.com/xml/rss/all.xml
+    homepage_url: https://www.aljazeera.com
+    priority: 80
+  - slug: un-news
+    name: United Nations · News
+    region: international
+    language: en
+    feed_url: https://news.un.org/feed/subscribe/en/news/all/rss.xml
+    homepage_url: https://news.un.org
+    priority: 75
+  - slug: japan-times
+    name: The Japan Times · World
+    region: asia
+    language: en
+    feed_url: https://www.japantimes.co.jp/feed/topstories/
+    homepage_url: https://www.japantimes.co.jp
+    priority: 70

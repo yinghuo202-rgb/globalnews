@@ -1,0 +1,15 @@
+.venv/
+.env
+__pycache__/
+*.egg-info/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+data/*
+archive/*
+obsidian/Published/*
+obsidian/Research/*
+!data/.gitkeep
+!archive/.gitkeep
+!obsidian/Published/.gitkeep
+!obsidian/Research/.gitkeep
