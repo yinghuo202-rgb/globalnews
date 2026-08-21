@@ -195,5 +195,7 @@ def generate_brief(day: Optional[str] = None, settings: Optional[Settings] = Non
 def run_local(limit: int = 40, settings: Optional[Settings] = None) -> Dict[str, Any]:
     settings = settings or get_settings()
     result = ingest_sources(limit=limit, settings=settings)
+    from .translate import translate_existing
+    result["translated"] = translate_existing(limit=max(limit, 200), settings=settings)
     brief = generate_brief(settings=settings)
     return {**result, "brief": brief.date}

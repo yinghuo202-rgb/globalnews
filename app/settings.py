@@ -27,6 +27,9 @@ class Settings:
     fetch_user_agent: str
     fetch_timeout_seconds: int
     fetch_article_body: bool
+    translation_enabled: bool
+    translation_provider: str
+    translation_timeout_seconds: int
     max_article_bytes: int
     enable_ai: bool
     ai_base_url: str
@@ -48,6 +51,9 @@ def get_settings() -> Settings:
         fetch_user_agent=os.getenv("FETCH_USER_AGENT", "GlobalNewsBot/0.1"),
         fetch_timeout_seconds=int(os.getenv("FETCH_TIMEOUT_SECONDS", "25")),
         fetch_article_body=os.getenv("FETCH_ARTICLE_BODY", "true").lower() == "true",
+        translation_enabled=os.getenv("TRANSLATION_ENABLED", "true").lower() == "true",
+        translation_provider=os.getenv("TRANSLATION_PROVIDER", "google").lower(),
+        translation_timeout_seconds=int(os.getenv("TRANSLATION_TIMEOUT_SECONDS", "12")),
         max_article_bytes=int(os.getenv("MAX_ARTICLE_BYTES", "5000000")),
         enable_ai=os.getenv("ENABLE_AI", "false").lower() == "true",
         ai_base_url=os.getenv("AI_BASE_URL", ""),

@@ -1,6 +1,6 @@
 sources:
   - slug: chinadaily-china
-    name: China Daily · China
+    name: 中国日报 · 中国
     region: china
     language: en
     feed_url: https://www.chinadaily.com.cn/rss/china_rss.xml
@@ -21,35 +21,35 @@ sources:
     homepage_url: https://www.dw.com/zh
     priority: 75
   - slug: bbc-world
-    name: BBC News · World
+    name: BBC新闻 · 国际
     region: international
     language: en
     feed_url: https://feeds.bbci.co.uk/news/world/rss.xml
     homepage_url: https://www.bbc.com/news/world
     priority: 90
   - slug: npr-world
-    name: NPR · World
+    name: NPR新闻 · 国际
     region: international
     language: en
     feed_url: https://feeds.npr.org/1004/rss.xml
     homepage_url: https://www.npr.org/sections/world/
     priority: 80
   - slug: aljazeera-all
-    name: Al Jazeera · All News
+    name: 半岛电视台 · 综合新闻
     region: middle-east
     language: en
     feed_url: https://www.aljazeera.com/xml/rss/all.xml
     homepage_url: https://www.aljazeera.com
     priority: 80
   - slug: un-news
-    name: United Nations · News
+    name: 联合国新闻
     region: international
     language: en
     feed_url: https://news.un.org/feed/subscribe/en/news/all/rss.xml
     homepage_url: https://news.un.org
     priority: 75
   - slug: japan-times
-    name: The Japan Times · World
+    name: 日本时报 · 国际
     region: asia
     language: en
     feed_url: https://www.japantimes.co.jp/feed/topstories/

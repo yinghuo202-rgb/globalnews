@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ event.title }} · GlobalNews{% endblock %}
 {% block content %}
-<div class="tag">{{ event.public_id }} · {{ event.region }} · {{ event.status }}</div><h2>{{ event.title }}</h2><p>{{ event.summary or '暂无摘要。' }}</p>
+<div class="tag">{{ event.public_id }} · {{ event.region }} · {{ event.status }}</div><h2>{{ event.title_zh or event.title }}</h2><p>{{ event.summary_zh or event.summary or '暂无摘要。' }}</p>
 <h3>证据来源（{{ articles|length }}）</h3>
-{% for article in articles %}<article><h3><a href="{{ article.url }}" rel="noreferrer">{{ article.title }}</a></h3><div class="meta">{{ article.source.name if article.source else 'unknown' }} · {{ article.published_at }} · {{ article.language }}</div><p>{{ (article.summary or article.body_text or '')[:500] }}</p></article>{% else %}<p>暂无来源。</p>{% endfor %}
+{% for article in articles %}<article><h3><a href="{{ article.url }}" rel="noreferrer">{{ article.display_title }}</a></h3><div class="meta">{{ article.source.name if article.source else '未知来源' }} · {{ article.published_at }} · {{ article.language }}</div><p>{{ article.display_summary[:500] }}</p></article>{% else %}<p>暂无来源。</p>{% endfor %}
 {% endblock %}

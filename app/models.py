@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -55,6 +56,20 @@ class Article(Base):
     source = relationship("Source", back_populates="articles")
     event_links = relationship("EventArticle", back_populates="article", cascade="all, delete-orphan")
 
+    @property
+    def display_title(self) -> str:
+        try:
+            return json.loads(self.metadata_json or "{}").get("title_zh") or self.title
+        except (TypeError, ValueError):
+            return self.title
+
+    @property
+    def display_summary(self) -> str:
+        try:
+            return json.loads(self.metadata_json or "{}").get("summary_zh") or self.summary or self.body_text or ""
+        except (TypeError, ValueError):
+            return self.summary or self.body_text or ""
+
 
 class Event(Base):
     __tablename__ = "events"
@@ -62,7 +77,9 @@ class Event(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     public_id: Mapped[str] = mapped_column(String(40), unique=True, index=True)
     title: Mapped[str] = mapped_column(String(1000))
+    title_zh: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
     summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    summary_zh: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     region: Mapped[str] = mapped_column(String(50), default="international", index=True)
     status: Mapped[str] = mapped_column(String(40), default="developing")
     importance: Mapped[float] = mapped_column(Float, default=0.5, index=True)
@@ -117,3 +134,16 @@ class UserAnnotation(Base):
     manual_tags_json: Mapped[str] = mapped_column(Text, default="[]")
     source_file: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class Translation(Base):
+    __tablename__ = "translations"
+    __table_args__ = (UniqueConstraint("source_hash", "target_lang", name="uq_translation_source_target"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source_hash: Mapped[str] = mapped_column(String(64), index=True)
+    target_lang: Mapped[str] = mapped_column(String(20), default="zh-CN")
+    source_text: Mapped[str] = mapped_column(Text)
+    translated_text: Mapped[str] = mapped_column(Text)
+    provider: Mapped[str] = mapped_column(String(50), default="google")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -41,17 +41,18 @@ def export_obsidian(day=None, settings=None) -> List[Path]:
         daily_lines = ["---", f"date: {date_str}", "type: daily-brief", "managed_by: globalnews", "---", "", f"# 世界变化简报 · {date_str}", "", "> 事实主库：GlobalNews PostgreSQL/SQLite。此文件是 Published 投影。", ""]
         for index, event in enumerate(items, start=1):
             link = f"[[{event.public_id}]]"
-            daily_lines.extend([f"## {index}. {event.title}", "", f"- 事件：{link}", f"- 区域：{event.region}", f"- 状态：{event.status}", f"- 重要度：{event.importance:.2f}", "", event.summary or "（暂无摘要）", ""])
+            daily_lines.extend([f"## {index}. {event.title_zh or event.title}", "", f"- 事件：{link}", f"- 区域：{event.region}", f"- 状态：{event.status}", f"- 重要度：{event.importance:.2f}", "", event.summary_zh or event.summary or "（暂无摘要）", ""])
         daily_path = published / "00-Daily" / f"{date_str}.md"
         daily_path.write_text("\n".join(daily_lines), encoding="utf-8")
         written.append(daily_path)
         for event in items:
             links = list(session.scalars(select(EventArticle).where(EventArticle.event_id == event.id).order_by(EventArticle.score.desc()).limit(20)))
-            event_lines = ["---", f"event_id: {event.public_id}", "type: event", "managed_by: globalnews", f"region: {event.region}", f"status: {event.status}", f"importance: {event.importance:.2f}", "---", "", f"# {event.title}", "", event.summary or "（暂无摘要）", "", "## 来源", ""]
+            event_lines = ["---", f"event_id: {event.public_id}", "type: event", "managed_by: globalnews", f"region: {event.region}", f"status: {event.status}", f"importance: {event.importance:.2f}", "---", "", f"# {event.title_zh or event.title}", "", event.summary_zh or event.summary or "（暂无摘要）", "", "## 来源", ""]
             for link_row in links:
                 article = session.get(Article, link_row.article_id)
                 if article:
-                    event_lines.append(f"- [{article.title}]({article.url}) — {article.source.name if article.source else 'unknown source'}")
+                    metadata = json.loads(article.metadata_json or "{}")
+                    event_lines.append(f"- [{metadata.get('title_zh') or article.title}]({article.url}) — {article.source.name if article.source else '未知来源'}")
             event_lines.extend(["", "## 研究字段（用户可编辑）", "", f"研究笔记：[[Research/01-Event-Notes/{event.public_id}]]", ""])
             event_path = published / "01-Events" / f"{event.public_id}.md"
             event_path.write_text("\n".join(event_lines), encoding="utf-8")

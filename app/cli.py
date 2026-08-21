@@ -6,6 +6,7 @@ import json
 from .database import init_db
 from .pipeline import generate_brief, ingest_sources, run_local
 from .publish import export_obsidian
+from .translate import translate_existing
 
 
 def main() -> None:
@@ -20,6 +21,8 @@ def main() -> None:
     brief.add_argument("--day", default=None)
     export = sub.add_parser("export-obsidian")
     export.add_argument("--day", default=None)
+    translation = sub.add_parser("translate-existing")
+    translation.add_argument("--limit", type=int, default=200)
     args = parser.parse_args()
     if args.command == "init-db":
         init_db()
@@ -32,6 +35,8 @@ def main() -> None:
         print(generate_brief(args.day).date)
     elif args.command == "export-obsidian":
         print(json.dumps([str(path) for path in export_obsidian(args.day)], ensure_ascii=False, indent=2))
+    elif args.command == "translate-existing":
+        print(json.dumps({"translated": translate_existing(args.limit)}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

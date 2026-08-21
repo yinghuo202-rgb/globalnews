@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from .settings import get_settings
@@ -18,3 +18,12 @@ def init_db() -> None:
     settings.archive_root.mkdir(parents=True, exist_ok=True)
     settings.obsidian_root.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+    # Keep the local-first MVP upgradeable after adding translated projections.
+    inspector = inspect(engine)
+    upgrades = {"events": {"title_zh": "TEXT", "summary_zh": "TEXT"}}
+    with engine.begin() as connection:
+        for table, columns in upgrades.items():
+            existing = {column["name"] for column in inspector.get_columns(table)}
+            for name, sql_type in columns.items():
+                if name not in existing:
+                    connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}"))
